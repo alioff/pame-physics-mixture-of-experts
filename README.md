@@ -6,7 +6,7 @@ Code-only repository implementing a **Physics-Aware Mixture of Experts (PAME)** 
 - **Concrete Strength:** Externally calibrated Abrams' water-to-cement power law.
 - **Soil Compression Index ($C_c$):** Skempton's liquid-limit correlation ($0.007(\text{LL} - 10)$).
 - **Geopolymer UCS:** Externally calibrated water-to-binder and $\text{SiO}_2/\text{Na}_2\text{O}$ power law.
-- **Synthetic Stress Tests:** Controlled prior-quality degradation benchmarks ($R^2 \approx 0.45, 0.30, 0.10$)—runnable out-of-the-box without external CSVs.
+- **Synthetic Stress Tests:** Controlled prior-quality degradation benchmarks ($R^2 \approx 0.45, 0.30, 0.10$), runnable without external CSVs.
 
 Also includes `scripts/plot_cbeu_adaptivity.py` for generating Conformal/Bootstrap Ensemble Uncertainty (CBEU) flyrock interval-width adaptivity diagnostics.
 

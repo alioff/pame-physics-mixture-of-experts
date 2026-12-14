@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-PAME with Physics‑Based Priors – Complete Experiment & Figure Generation
+PAME with Physics-Based Priors - Complete Experiment & Figure Generation
 Concrete: Abrams' law (calibrated on 70% external split)
-Soil:    Skempton correlation (fixed)
-UCS:     Geopolymer power‑law (calibrated on 70% external split)
-Synthetic: linear priors (as before)
+Soil:    Skempton correlation
+UCS:     Geopolymer power-law (calibrated on 70% external split)
+Synthetic: linear priors
 
-Generates all figures (1‑11) and the Excel workbook.
+Generates all figures (1-11) and the Excel workbook.
 """
 
 import os, sys, argparse, logging, warnings
@@ -208,7 +208,7 @@ def repeated_stratified_cv(X, y, n_splits=5, n_repeats=3):
 
 def run_ablation_cv(domain, X, y, phys_func):
     cv_splits = list(repeated_stratified_cv(X, y))
-    results = {m:[] for m in ['Plain XGBoost','PR‑XGBoost','R‑XGBoost','UQ‑XGBoost','PAME']}
+    results = {m:[] for m in ['Plain XGBoost','PR-XGBoost','R-XGBoost','UQ-XGBoost','PAME']}
     for train_idx, val_idx in cv_splits:
         X_tr, y_tr = X[train_idx], y[train_idx]
         X_val, y_val = X[val_idx], y[val_idx]
@@ -220,13 +220,13 @@ def run_ablation_cv(domain, X, y, phys_func):
         results['Plain XGBoost'].append(compute_metrics(y_val, pred_plain))
 
         _, pred_pr = train_pr_xgb(X_tr, y_tr, X_val, phys_tr, lam=0.1)
-        results['PR‑XGBoost'].append(compute_metrics(y_val, pred_pr))
+        results['PR-XGBoost'].append(compute_metrics(y_val, pred_pr))
 
         _, pred_r = train_r_xgb(X_tr, y_tr, X_val)
-        results['R‑XGBoost'].append(compute_metrics(y_val, pred_r))
+        results['R-XGBoost'].append(compute_metrics(y_val, pred_r))
 
         _, pred_uq = train_uq_xgb_full(X_tr, y_tr, X_val, phys_tr, phys_val)
-        results['UQ‑XGBoost'].append(compute_metrics(y_val, pred_uq))
+        results['UQ-XGBoost'].append(compute_metrics(y_val, pred_uq))
 
         _, _, pred_pame = train_pame(X_tr, y_tr, X_val, scaler=scaler, phys_func=phys_func)
         results['PAME'].append(compute_metrics(y_val, pred_pame))
@@ -255,7 +255,7 @@ def size_sensitivity(domain, X, y, sizes, phys_func, n_reps=10):
             r2_uq = r2_score(y_val, pred_uq)
             rows.append({'size':size,'rep':rep,'model':'Plain XGBoost','R2':r2_plain})
             rows.append({'size':size,'rep':rep,'model':'PAME','R2':r2_pame})
-            rows.append({'size':size,'rep':rep,'model':'UQ‑XGBoost','R2':r2_uq})
+            rows.append({'size':size,'rep':rep,'model':'UQ-XGBoost','R2':r2_uq})
     df = pd.DataFrame(rows)
     return df
 
@@ -346,21 +346,21 @@ def plot_gating_histograms(X, y, phys_func, domain):
 def plot_ablation_heatmap(ablation_results):
     """Figure 5: Heatmap of mean R² per model per domain."""
     domains = list(ablation_results.keys())
-    models = ['Plain XGBoost','PR‑XGBoost','R‑XGBoost','UQ‑XGBoost','PAME']
+    models = ['Plain XGBoost','PR-XGBoost','R-XGBoost','UQ-XGBoost','PAME']
     data = np.zeros((len(domains), len(models)))
     for i, dom in enumerate(domains):
         for j, m in enumerate(models):
             data[i,j] = ablation_results[dom][m]['mean']['R2']
     plt.figure(figsize=(10,6))
     sns.heatmap(data, annot=True, fmt='.3f', xticklabels=models, yticklabels=domains, cmap='RdYlGn')
-    plt.title('Figure 5: Ablation heatmap – mean R²')
+    plt.title('Figure 5: Ablation heatmap - mean R²')
     plt.tight_layout()
     plt.savefig(os.path.join(FIG_DIR, 'fig5_ablation_heatmap.png'), dpi=300)
     plt.close()
 
 def plot_calibration_curve(X, y, phys_func, domain):
-    """Figure 7: Calibration curve for bootstrapped ensemble (UQ‑XGBoost)."""
-    logger.info(f"Calibration curve – {domain}")
+    """Figure 7: Calibration curve for bootstrapped ensemble (UQ-XGBoost)."""
+    logger.info(f"Calibration curve - {domain}")
     X_tr_full, X_test, y_tr_full, y_test = train_test_split(X, y, test_size=0.3, random_state=SEED)
     X_train, X_cal, y_train, y_cal = train_test_split(X_tr_full, y_tr_full, test_size=0.2, random_state=SEED)
     phys_train = phys_func(*[X_train[:, i] for i in range(X_train.shape[1])])
@@ -397,7 +397,7 @@ def plot_calibration_curve(X, y, phys_func, domain):
     plt.plot([0,1], [0,1], 'k--', label='Perfect calibration')
     plt.xlabel('Nominal confidence level')
     plt.ylabel('Empirical coverage')
-    plt.title(f'Figure 7: Calibration curve – {domain}')
+    plt.title(f'Figure 7: Calibration curve - {domain}')
     plt.legend()
     plt.grid(alpha=0.3)
     plt.tight_layout()
@@ -406,7 +406,7 @@ def plot_calibration_curve(X, y, phys_func, domain):
 
 def plot_prediction_intervals(X, y, phys_func, domain):
     """Figure 8: Prediction intervals for sorted test samples."""
-    logger.info(f"Prediction intervals – {domain}")
+    logger.info(f"Prediction intervals - {domain}")
     X_tr_full, X_test, y_tr_full, y_test = train_test_split(X, y, test_size=0.3, random_state=SEED)
     X_train, X_cal, y_train, y_cal = train_test_split(X_tr_full, y_tr_full, test_size=0.2, random_state=SEED)
     phys_train = phys_func(*[X_train[:, i] for i in range(X_train.shape[1])])
@@ -438,7 +438,7 @@ def plot_prediction_intervals(X, y, phys_func, domain):
     plt.plot(range(len(y_test)), y_test[idx_sort], 'k*', markersize=8, label='True value')
     plt.xlabel('Test sample (sorted by true value)')
     plt.ylabel('Target')
-    plt.title(f'Figure 8: Prediction intervals – {domain}')
+    plt.title(f'Figure 8: Prediction intervals - {domain}')
     plt.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(FIG_DIR, f'fig8_pi_{domain}.png'), dpi=300)
@@ -447,7 +447,7 @@ def plot_prediction_intervals(X, y, phys_func, domain):
 def shap_swarm_gating(X, y, phys_func, feature_names, domain):
     """
     Figure 9: SHAP swarm plot for the gating network.
-    Uses a numpy‑backed wrapper to avoid PyTorch / DeepExplainer issues.
+    Uses a numpy-backed wrapper to avoid PyTorch / DeepExplainer issues.
     """
     from sklearn.neural_network import MLPRegressor
     logger.info(f"Computing SHAP for {domain} gating network...")
@@ -464,7 +464,7 @@ def shap_swarm_gating(X, y, phys_func, feature_names, domain):
     shap_values = explainer(X_scaled[:200])
     plt.figure(figsize=(10, 6))
     shap.summary_plot(shap_values.values, X_scaled[:200], feature_names=feature_names, show=False)
-    plt.title(f'Figure 9: SHAP swarm – Gating Network ({domain})')
+    plt.title(f'Figure 9: SHAP swarm - Gating Network ({domain})')
     plt.tight_layout()
     plt.savefig(os.path.join(FIG_DIR, f'fig9_shap_gating_{domain}.png'), dpi=300, bbox_inches='tight')
     plt.close()
@@ -544,7 +544,7 @@ def main():
         plot_calibration_curve(X, y, phys_func, 'Soil')
         plot_prediction_intervals(X, y, phys_func, 'Soil')
 
-    # ----- UCS (geopolymer power‑law) -----
+    # ----- UCS (geopolymer power-law) -----
     if not args.skip_ucs:
         X, y, feat = load_ucs()
         X_ext, X_use, y_ext, y_use = train_test_split(X, y, test_size=0.3, random_state=999)

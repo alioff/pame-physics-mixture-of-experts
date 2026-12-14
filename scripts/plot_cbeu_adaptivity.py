@@ -1,5 +1,5 @@
 """
-Corrected adaptivity figure: width vs predicted flyrock (weak) and width vs ensemble σ (perfect).
+Adaptivity figure: interval width vs. predicted flyrock and vs. ensemble standard deviation (σ).
 Uses real output from cbeu_flyrock.xlsx.
 """
 

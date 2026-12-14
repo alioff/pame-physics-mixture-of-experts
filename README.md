@@ -2,6 +2,9 @@
 
 Code-only repository implementing a **Physics-Aware Mixture of Experts (PAME)** framework that dynamically blends closed-form physical priors with gradient-boosted trees via a learned PyTorch gating network $\alpha(\mathbf{x}) \in [0, 1]$.
 
+![PAME Adaptive Gating Stress Test Demo](docs/demo_figure.png)
+*Synthetic demonstration: learned physics-expert gate weight $\alpha(\mathbf{x})$ adapting across strong, moderate, and degraded priors (left) and test RMSE comparison against Physical Prior and Plain GBDT baselines (right).*
+
 ## Domains & Physical Priors
 - **Concrete Strength:** Externally calibrated Abrams' water-to-cement power law.
 - **Soil Compression Index ($C_c$):** Skempton's liquid-limit correlation ($0.007(\text{LL} - 10)$).
